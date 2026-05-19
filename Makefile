@@ -1,4 +1,4 @@
-.PHONY: build clean fmt test
+.PHONY: build clean fmt fmt-check test
 
 build: bin/blogtalk
 
@@ -8,6 +8,9 @@ bin/blogtalk: cmd/blogtalk.go go.mod $(shell find internal -name '*.go' 2>/dev/n
 
 fmt:
 	gofmt -w cmd internal
+
+fmt-check:
+	test -z "$$(gofmt -l cmd internal)"
 
 test:
 	go test ./...
