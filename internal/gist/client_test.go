@@ -69,9 +69,12 @@ func TestFilePersisterUpdatesGistFile(t *testing.T) {
 	client := NewClient(Config{APIURL: server.URL, HTTPClient: server.Client()})
 	persister := client.FilePersister("abc123", "blogtalk-test.json")
 	err := persister.Save(context.Background(), []topics.Topic{{
-		ID:        1,
-		Title:     "Post about AI",
-		Responses: []string{},
+		ID:    1,
+		Title: "Post about AI",
+		Responses: []topics.Response{{
+			Name:     "Ada",
+			Response: "Interesting post",
+		}},
 	}})
 	if err != nil {
 		t.Fatalf("Save: %v", err)

@@ -38,15 +38,18 @@ func TestStoreAppendsResponseAndPersists(t *testing.T) {
 		t.Fatalf("Create topic: %v", err)
 	}
 
-	updated, err := store.AddResponse(context.Background(), topic.ID, "Interesting post")
+	updated, err := store.AddResponse(context.Background(), topic.ID, Response{
+		Name:     "Ada",
+		Response: "Interesting post",
+	})
 	if err != nil {
 		t.Fatalf("AddResponse: %v", err)
 	}
 
-	if len(updated.Responses) != 1 || updated.Responses[0] != "Interesting post" {
+	if len(updated.Responses) != 1 || updated.Responses[0].Name != "Ada" || updated.Responses[0].Response != "Interesting post" {
 		t.Fatalf("responses = %#v", updated.Responses)
 	}
-	if got := persister.Saved[len(persister.Saved)-1][0].Responses[0]; got != "Interesting post" {
+	if got := persister.Saved[len(persister.Saved)-1][0].Responses[0].Response; got != "Interesting post" {
 		t.Fatalf("persisted response = %q", got)
 	}
 }

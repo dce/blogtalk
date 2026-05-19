@@ -63,7 +63,7 @@ func (h *Handler) createResponse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, ok := readPlainBody(w, r)
+	response, ok := readResponseBody(w, r)
 	if !ok {
 		return
 	}
@@ -102,6 +102,25 @@ func readPlainBody(w http.ResponseWriter, r *http.Request) (string, bool) {
 		return "", false
 	}
 	return value, true
+}
+
+func readResponseBody(w http.ResponseWriter, r *http.Request) (topics.Response, bool) {
+	var response topics.Response
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&response); err != nil {
+		writeError(w, http.StatusBadRequest, "request body must be JSON with name and response")
+		return topics.Response{}, false
+	}
+
+	response.Name = strings.TrimSpace(response.Name)
+	response.Response = strings.TrimSpace(response.Response)
+	if response.Name == "" || response.Response == "" {
+		writeError(w, http.StatusBadRequest, "name and response are required")
+		return topics.Response{}, false
+	}
+
+	return response, true
 }
 
 func writeJSON(w http.ResponseWriter, status int, value any) {

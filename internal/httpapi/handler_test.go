@@ -29,7 +29,7 @@ func TestTopicsEndpoints(t *testing.T) {
 	}
 
 	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/topics/1/responses", strings.NewReader("First response")))
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/topics/1/responses", strings.NewReader(`{"name":"Ada","response":"First response"}`)))
 	if response.Code != http.StatusCreated {
 		t.Fatalf("POST /topics/1/responses status = %d, body = %s", response.Code, response.Body.String())
 	}
@@ -42,7 +42,7 @@ func TestTopicsEndpoints(t *testing.T) {
 	if err := json.NewDecoder(getOne.Body).Decode(&topic); err != nil {
 		t.Fatalf("decode topic: %v", err)
 	}
-	if len(topic.Responses) != 1 || topic.Responses[0] != "First response" {
+	if len(topic.Responses) != 1 || topic.Responses[0].Name != "Ada" || topic.Responses[0].Response != "First response" {
 		t.Fatalf("topic responses = %#v", topic.Responses)
 	}
 
@@ -61,6 +61,23 @@ func TestTopicsEndpoints(t *testing.T) {
 
 	if len(persister.Saved) != 2 {
 		t.Fatalf("persisted snapshots = %d; want 2", len(persister.Saved))
+	}
+}
+
+func TestCreateResponseRequiresJSONBody(t *testing.T) {
+	handler := NewHandler(topics.NewStore(nil))
+
+	create := httptest.NewRecorder()
+	handler.ServeHTTP(create, httptest.NewRequest(http.MethodPost, "/topics", strings.NewReader("Post about AI")))
+	if create.Code != http.StatusCreated {
+		t.Fatalf("POST /topics status = %d, body = %s", create.Code, create.Body.String())
+	}
+
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/topics/1/responses", strings.NewReader(`{"name":"Ada"}`)))
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 }
 

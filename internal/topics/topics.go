@@ -12,9 +12,14 @@ import (
 var ErrNotFound = errors.New("topic not found")
 
 type Topic struct {
-	ID        int      `json:"id"`
-	Title     string   `json:"title"`
-	Responses []string `json:"responses"`
+	ID        int        `json:"id"`
+	Title     string     `json:"title"`
+	Responses []Response `json:"responses"`
+}
+
+type Response struct {
+	Name     string `json:"name"`
+	Response string `json:"response"`
 }
 
 type Persister interface {
@@ -61,7 +66,7 @@ func (s *Store) Create(ctx context.Context, title string) (Topic, error) {
 	topic := Topic{
 		ID:        s.nextID,
 		Title:     title,
-		Responses: []string{},
+		Responses: []Response{},
 	}
 	next := append(cloneTopics(s.topics), topic)
 	if err := s.saveLocked(ctx, next); err != nil {
@@ -73,7 +78,7 @@ func (s *Store) Create(ctx context.Context, title string) (Topic, error) {
 	return cloneTopic(topic), nil
 }
 
-func (s *Store) AddResponse(ctx context.Context, id int, response string) (Topic, error) {
+func (s *Store) AddResponse(ctx context.Context, id int, response Response) (Topic, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
